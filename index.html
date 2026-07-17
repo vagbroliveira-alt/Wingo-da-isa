@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wingo Pro - Análise e Martingale</title>
+    <style>
+        /* ===== RESET ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a1a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ===== FUNDO DE ESTRELAS ANIMADO ===== */
+        .stars-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+            background: linear-gradient(180deg, #0a0a1a 0%, #14142e 50%, #1a1a3e 100%);
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle var(--duration) ease-in-out infinite alternate;
+            box-shadow: 0 0 6px rgba(255, 255, 255, 0.3);
+        }
+
+        @keyframes twinkle {
+            0% {
+                opacity: 0.2;
+                transform: scale(0.8);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1.2);
+            }
+        }
+
+        .star-bright {
+            box-shadow: 0 0 12px rgba(255, 255, 255, 0.6), 0 0 24px rgba(108, 99, 255, 0.2);
+            animation: twinkle-bright var(--duration) ease-in-out infinite alternate;
+        }
+
+        @keyframes twinkle-bright {
+            0% {
+                opacity: 0.3;
+                transform: scale(0.7);
+                box-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1.3);
+                box-shadow: 0 0 20px rgba(108, 99, 255, 0.4), 0 0 40px rgba(108, 99, 255, 0.1);
+            }
+        }
+
+        .shooting-star {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+            animation: shoot var(--shoot-duration) linear infinite;
+            opacity: 0;
+        }
+
+        .shooting-star::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            right: 0;
+            width: 80px;
+            height: 1px;
+            background: linear-gradient(to left, rgba(255, 255, 255, 0.8), transparent);
+            transform: translateY(-50%);
+        }
+
+        @keyframes shoot {
+            0% {
+                transform: translate(0, 0) rotate(-35deg);
+                opacity: 0;
+            }
+            5% {
+                opacity: 1;
+            }
+            15% {
+                opacity: 1;
+            }
+            25% {
+                transform: translate(-400px, 280px) rotate(-35deg);
+                opacity: 0;
+            }
+            100% {
+                opacity: 0;
+            }
+        }
+
+        /* ===== CONTAINER PRINCIPAL ===== */
+        .container {
+            position: relative;
+            z-index: 1;
+            background: linear-gradient(145deg, rgba(20, 20, 46, 0.92), rgba(26, 26, 62, 0.92));
+            backdrop-filter: blur(20px);
+            border-radius: 28px;
+            padding: 35px;
+            max-width: 580px;
+            width: 100%;
+            box-shadow: 
+                0 25px 60px rgba(0, 0, 0, 0.8),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05),
+                0 0 80px rgba(108, 99, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        /* ===== CABEÇALHO ===== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #6c63ff, #3f3a8a);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            box-shadow: 0 8px 25px rgba(108, 99, 255, 0.25);
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% {
+                box-shadow: 0 8px 25px rgba(108, 99, 255, 0.25);
+            }
+            50% {
+                box-shadow: 0 8px 40px rgba(108, 99, 255, 0.5);
+            }
+        }
+
+        .header h1 {
+            color: #fff;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header h1 span {
+            color: #6c63ff;
+        }
+
+        .status-badge {
+            background: rgba(78, 205, 196, 0.12);
+            color: #4ecdc4;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(78, 205, 196, 0.15);
+            animation: pulse-status 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-status {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.6;
+            }
+        }
+
+        /* ===== SUBTÍTULO ===== */
+        .subtitle {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 13px;
+            margin-bottom: 25px;
+            text-align: center;
+            letter-spacing: 0.3px;
+        }
+
+        /* ===== INPUTS ===== */
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 4px 12px 4px 16px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: all 0.3s;
+        }
+
+        .input-row:hover {
+            border-color: rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .input-row label {
+            color: rgba(255, 255, 255, 0.5);
+            font-weight: 700;
+            font-size: 13px;
+            min-width: 28px;
+            letter-spacing: 0.5px;
+        }
+
+        .input-row select {
+            flex: 1;
+            padding: 12px 16px;
+            background: transparent;
+            color: #fff;
+            border: none;
+            font-size: 15px;
+            font-weight: 600;
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236c63ff' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+        }
+
+        .input-row select option {
+            background: #1a1a3e;
+            color: #fff;
+            padding: 8px;
+        }
+
+        .input-row select option.grande {
+            color: #4ecdc4;
+        }
+
+        .input-row select option.pequeno {
+            color: #ff6b6b;
+        }
+
+        .input-row select:focus {
+            color: #fff;
+        }
+
+        .input-row .badge-result {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 8px;
+            opacity: 0.5;
+            min-width: 36px;
+            text-align: center;
+        }
+
+        .input-row .badge-result.grande {
+            color: #4ecdc4;
+            background: rgba(78, 205, 196, 0.1);
+        }
+
+        .input-row .badge-result.pequeno {
+            color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+        }
+
+        /* ===== BOTÕES ===== */
+        .botoes-container {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-analisar {
+            flex: 3;
+            padding: 18px;
+            background: linear-gradient(135deg, #6c63ff, #4a3db8);
+            color: #fff;
+            border: none;
+            border-radius: 16px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-analisar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-analisar:hover::before {
+            left: 100%;
+        }
+
+        .btn-analisar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(108, 99, 255, 0.35);
+        }
+
+        .btn-analisar:active {
+            transform: scale(0.97);
+        }
+
+        .btn-limpar {
+            flex: 1;
+            padding: 18px;
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-limpar:hover {
+            background: rgba(255, 107, 107, 0.1);
+            border-color: rgba(255, 107, 107, 0.2);
+            color: #ff6b6b;
+            transform: translateY(-2px);
+        }
+
+        .btn-limpar:active {
+            transform: scale(0.95);
+        }
+
+        /* ===== ERRO ===== */
+        .erro {
+            color: #ff6b6b;
+            font-size: 13px;
+            text-align: center;
+            margin-top: 12px;
+            display: none;
+            padding: 10px;
+            background: rgba(255, 107, 107, 0.08);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 107, 107, 0.1);
+        }
+
+        .erro.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* ===== RESULTADO ===== */
+        .resultado {
+            margin-top: 25px;
+            display: none;
+        }
+
+        .resultado.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== CARD DE SUGESTÃO ===== */
+        .sugestao-card {
+            background: linear-gradient(135deg, rgba(108, 99, 255, 0.08), rgba(108, 99, 255, 0.02));
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid rgba(108, 99, 255, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sugestao-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at center, rgba(108, 99, 255, 0.03), transparent 70%);
+            pointer-events: none;
+        }
+
+        .sugestao-label {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+            position: relative;
+        }
+
+        .sugestao-valor {
+            font-size: 52px;
+            font-weight: 900;
+            padding: 10px 0;
+            position: relative;
+            letter-spacing: 2px;
+        }
+
+        .sugestao-valor.grande {
+            color: #4ecdc4;
+            text-shadow: 0 0 40px rgba(78, 205, 196, 0.2);
+        }
+
+        .sugestao-valor.pequeno {
+            color: #ff6b6b;
+            text-shadow: 0 0 40px rgba(255, 107, 107, 0.2);
+        }
+
+        .sugestao-valor.padrao {
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* ===== CONFIANÇA ===== */
+        .confianca-area {
+            margin-top: 12px;
+            position: relative;
+        }
+
+        .confianca-label {
+            display: flex;
+            justify-content: space-between;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .confianca-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .confianca-bar .fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 0%;
+            background: linear-gradient(90deg, #6c63ff, #4ecdc4);
+        }
+
+        /* ===== HISTÓRICO ===== */
+        .historico {
+            margin-top: 18px;
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .badge.grande {
+            background: rgba(78, 205, 196, 0.15);
+            color: #4ecdc4;
+            border: 1px solid rgba(78, 205, 196, 0.1);
+        }
+
+        .badge.pequeno {
+            background: rgba(255, 107, 107, 0.15);
+            color: #ff6b6b;
+            border: 1px solid rgba(255, 107, 107, 0.1);
+        }
+
+        /* ===== MARTINGALE ===== */
+        .martingale-section {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .martingale-title {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        .martingale-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .martingale-item {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 12px 8px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            transition: all 0.3s;
+        }
+
+        .martingale-item.active {
+            border-color: rgba(108, 99, 255, 0.3);
+            background: rgba(108, 99, 255, 0.06);
+            box-shadow: 0 0 20px rgba(108, 99, 255, 0.05);
+        }
+
+        .martingale-item .nivel {
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 10px;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .martingale-item .aposta {
+            color: #fff;
+            font-size: 18px;
+            font-weight: 800;
+            margin: 4px 0;
+        }
+
+        .martingale-item .aposta .moeda {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.3);
+            font-weight: 400;
+        }
+
+        .martingale-item .status {
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 10px;
+            border-radius: 10px;
+            display: inline-block;
+        }
+
+        .martingale-item .status.ativo {
+            color: #4ecdc4;
+            background: rgba(78, 205, 196, 0.12);
+        }
+
+        .martingale-item .status.inativo {
+            color: rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        /* ===== DETALHES ===== */
+        .resultado-detalhes {
+            margin-top: 16px;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 12px;
+            line-height: 1.9;
+        }
+
+        .resultado-detalhes strong {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .resultado-detalhes .highlight {
+            color: #6c63ff;
+            font-weight: 600;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.15);
+            font-size: 12px;
+            margin-top: 25px;
+            letter-spacing: 0.5px;
+        }
+
+        /* ===== RESPONSIVO ===== */
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 18px;
+            }
+
+            .header h1 span {
+                font-size: 16px;
+            }
+
+            .sugestao-valor {
+                font-size: 38px;
+            }
+
+            .martingale-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .input-row {
+                padding: 2px 8px 2px 12px;
+            }
+
+            .input-row select {
+                font-size: 13px;
+                padding: 10px 12px;
+            }
+
+            .status-badge {
+                font-size: 9px;
+                padding: 4px 10px;
+            }
+
+            .logo-icon {
+                width: 36px;
+                height: 36px;
+                font-size: 18px;
+            }
+
+            .botoes-container {
+                flex-direction: column;
+            }
+
+            .btn-limpar {
+                padding: 14px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .martingale-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 6px;
+            }
+
+            .martingale-item .aposta {
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ===== FUNDO DE ESTRELAS ===== -->
+    <div class="stars-container" id="starsContainer"></div>
+
+    <!-- ===== CONTEÚDO PRINCIPAL ===== -->
+    <div class="container">
+        <!-- ===== CABEÇALHO ===== -->
+        <div class="header">
+            <div class="header-left">
+                <div class="logo-icon">🎯</div>
+                <h1>Wingo <span>Pro</span></h1>
+            </div>
+            <span class="status-badge">● Ao vivo</span>
+        </div>
+
+        <p class="subtitle">Insira os 5 últimos resultados para análise avançada</p>
+
+        <!-- ===== INPUTS ===== -->
+        <div class="input-group">
+            <div class="input-row">
+                <label>1</label>
+                <select id="r1">
+                    <option value="" disabled selected>Selecione</option>
+                    <option value="G" class="grande">🟢 GRANDE</option>
+                    <option value="P" class="pequeno">🔴 PEQUENO</option>
+                </select>
+                <span class="badge-result" id="b1">-</span>
+            </div>
+            <div class="input-row">
+                <label>2</label>
+                <select id="r2">
+                    <option value="" disabled selected>Selecione</option>
+                    <option value="G" class="grande">🟢 GRANDE</option>
+                    <option value="P" class="pequeno">🔴 PEQUENO</option>
+                </select>
+                <span class="badge-result" id="b2">-</span>
+            </div>
+            <div class="input-row">
+                <label>3</label>
+                <select id="r3">
+                    <option value="" disabled selected>Selecione</option>
+                    <option value="G" class="grande">🟢 GRANDE</option>
+                    <option value="P" class="pequeno">🔴 PEQUENO</option>
+                </select>
+                <span class="badge-result" id="b3">-</span>
+            </div>
+            <div class="input-row">
+                <label>4</label>
+                <select id="r4">
+                    <option value="" disabled selected>Selecione</option>
+                    <option value="G" class="grande">🟢 GRANDE</option>
+                    <option value="P" class="pequeno">🔴 PEQUENO</option>
+                </select>
+                <span class="badge-result" id="b4">-</span>
+            </div>
+            <div class="input-row">
+                <label>5</label>
+                <select id="r5">
+                    <option value="" disabled selected>Selecione</option>
+                    <option value="G" class="grande">🟢 GRANDE</option>
+                    <option value="P" class="pequeno">🔴 PEQUENO</option>
+                </select>
+                <span class="badge-result" id="b5">-</span>
+            </div>
+        </div>
+
+        <!-- ===== BOTÕES ===== -->
+        <div class="botoes-container">
+            <button class="btn-analisar" onclick="analisar()">🚀 Analisar Entrada</button>
+            <button class="btn-limpar" onclick="limparTudo()">✕ Limpar</button>
+        </div>
+
+        <div class="erro" id="erro">⚠️ Selecione todos os 5 resultados antes de analisar</div>
+
+        <!-- ===== RESULTADO ===== -->
+        <div class="resultado" id="resultado">
+            <!-- Sugestão -->
+            <div class="sugestao-card">
+                <div class="sugestao-label">🎯 Melhor entrada sugerida</div>
+                <div class="sugestao-valor padrao" id="sugestao">—</div>
+
+                <div class="confianca-area">
+                    <div class="confianca-label">
+                        <span>Confiança</span>
+                        <span id="confiancaTexto">0%</span>
+                    </div>
+                    <div class="confianca-bar">
+                        <div class="fill" id="confiancaFill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Histórico -->
+            <div class="historico" id="historico"></div>
+
+            <!-- Martingale -->
+            <div class="martingale-section">
+                <div class="martingale-title">📈 Martingale — 4 Níveis</div>
+                <div class="martingale-grid" id="martingaleGrid">
+                    <div class="martingale-item active" id="m1">
+                        <div class="nivel">Nível 1</div>
+                        <div class="aposta">R$<span id="aposta1">10</span></div>
+                        <span class="status ativo" id="status1">● ATIVO</span>
+                    </div>
+                    <div class="martingale-item" id="m2">
+                        <div class="nivel">Nível 2</div>
+                        <div class="aposta">R$<span id="aposta2">20</span></div>
+                        <span class="status inativo" id="status2">○ INATIVO</span>
+                    </div>
+                    <div class="martingale-item" id="m3">
+                        <div class="nivel">Nível 3</div>
+                        <div class="aposta">R$<span id="aposta3">40</span></div>
+                        <span class="status inativo" id="status3">○ INATIVO</span>
+                    </div>
+                    <div class="martingale-item" id="m4">
+                        <div class="nivel">Nível 4</div>
+                        <div class="aposta">R$<span id="aposta4">80</span></div>
+                        <span class="status inativo" id="status4">○ INATIVO</span>
+                    </div>
+                </div>
+                <div style="text-align:center;margin-top:10px;color:rgba(255,255,255,0.2);font-size:11px;">
+                    Aposta inicial: R$10 • Multiplicador: 2x
+                </div>
+            </div>
+
+            <!-- Detalhes -->
+            <div class="resultado-detalhes" id="detalhes">
+                <strong>📊 Análise detalhada:</strong><br>
+                • Aguardando análise...
+            </div>
+        </div>
+
+        <div class="footer">Jogue com responsabilidade</div>
+    </div>
+
+    <script>
+        // ===== GERAR ESTRELAS =====
+        function criarEstrelas() {
+            const container = document.getElementById('starsContainer');
+            const numEstrelas = 200;
+            
+            for (let i = 0; i < numEstrelas; i++) {
+                const star = document.createElement('div');
+                const size = Math.random() * 3 + 1;
+                const isBright = Math.random() > 0.85;
+                
+                star.className = 'star' + (isBright ? ' star-bright' : '');
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.setProperty('--duration', (Math.random() * 3 + 2) + 's');
+                star.style.animationDelay = (Math.random() * 5) + 's';
+                
+                container.appendChild(star);
+            }
+        }
+
+        // ===== GERAR ESTRELAS CADENTES =====
+        function criarEstrelasCadentes() {
+            const container = document.getElementById('starsContainer');
+            
+            for (let i = 0; i < 3; i++) {
+                const shooting = document.createElement('div');
+                shooting.className = 'shooting-star';
+                shooting.style.left = (Math.random() * 60 + 20) + '%';
+                shooting.style.top = (Math.random() * 30 + 5) + '%';
+                shooting.style.setProperty('--shoot-duration', (Math.random() * 6 + 8) + 's');
+                shooting.style.animationDelay = (Math.random() * 10) + 's';
+                
+                const size = Math.random() * 2 + 2;
+                shooting.style.width = size + 'px';
+                shooting.style.height = size + 'px';
+                
+                container.appendChild(shooting);
+            }
+        }
+
+        // Iniciar fundo estrelado
+        criarEstrelas();
+        criarEstrelasCadentes();
+
+        // ===== FUNÇÕES DO APP =====
+
+        // Atualiza os badges ao selecionar
+        document.querySelectorAll('.input-row select').forEach((select, index) => {
+            select.addEventListener('change', function() {
+                const badge = document.getElementById('b' + (index + 1));
+                if (this.value === 'G') {
+                    badge.textContent = '🟢 G';
+                    badge.className = 'badge-result grande';
+                } else if (this.value === 'P') {
+                    badge.textContent = '🔴 P';
+                    badge.className = 'badge-result pequeno';
+                } else {
+                    badge.textContent = '-';
+                    badge.className = 'badge-result';
+                }
+            });
+        });
+
+        function analisar() {
+            const r1 = document.getElementById('r1').value;
+            const r2 = document.getElementById('r2').value;
+            const r3 = document.getElementById('r3').value;
+            const r4 = document.getElementById('r4').value;
+            const r5 = document.getElementById('r5').value;
+
+            const resultados = [r1, r2, r3, r4, r5];
+            const erro = document.getElementById('erro');
+
+            for (let i = 0; i < resultados.length; i++) {
+                if (resultados[i] === '') {
+                    erro.classList.add('show');
+                    document.getElementById('resultado').classList.remove('show');
+                    return;
+                }
+            }
+            erro.classList.remove('show');
+
+            const ultimo = resultados[resultados.length - 1];
+            const frequencia = {
+                G: resultados.filter(r => r === 'G').length,
+                P: resultados.filter(r => r === 'P').length
+            };
+
+            let sugestao = '';
+            let confianca = 0;
+
+            if (frequencia.G >= 3) {
+                sugestao = 'P';
+                confianca = 70 + (frequencia.G - 3) * 10;
+            } else if (frequencia.P >= 3) {
+                sugestao = 'G';
+                confianca = 70 + (frequencia.P - 3) * 10;
+            } else if (resultados[3] === resultados[4]) {
+                sugestao = resultados[4] === 'G' ? 'P' : 'G';
+                confianca = 65;
+            } else {
+                sugestao = frequencia.G >= frequencia.P ? 'G' : 'P';
+                confianca = 55;
+            }
+
+            if (frequencia.G === 5 || frequencia.P === 5) {
+                confianca = 85;
+            }
+
+            confianca = Math.min(confianca, 95);
+            confianca = Math.max(confianca, 50);
+
+            const sugestaoText = sugestao === 'G' ? 'GRANDE' : 'PEQUENO';
+            const elSugestao = document.getElementById('sugestao');
+            elSugestao.textContent = sugestaoText;
+            elSugestao.className = 'sugestao-valor ' + (sugestao === 'G' ? 'grande' : 'pequeno');
+
+            document.getElementById('confiancaFill').style.width = confianca + '%';
+            document.getElementById('confiancaTexto').textContent = confianca + '%';
+
+            const apostaInicial = 10;
+            const niveis = [
+                { id: 'm1', aposta: 1, status: 'status1', apostaEl: 'aposta1' },
+                { id: 'm2', aposta: 2, status: 'status2', apostaEl: 'aposta2' },
+                { id: 'm3', aposta: 4, status: 'status3', apostaEl: 'aposta3' },
+                { id: 'm4', aposta: 8, status: 'status4', apostaEl: 'aposta4' }
+            ];
+
+            let nivelAtivo = 0;
+            if (confianca >= 80) nivelAtivo = 0;
+            else if (confianca >= 65) nivelAtivo = 1;
+            else if (confianca >= 55) nivelAtivo = 2;
+            else nivelAtivo = 3;
+
+            niveis.forEach((nivel, index) => {
+                const item = document.getElementById(nivel.id);
+                const statusEl = document.getElementById(nivel.status);
+                const apostaEl = document.getElementById(nivel.apostaEl);
+
+                apostaEl.textContent = apostaInicial * nivel.aposta;
+
+                if (index === nivelAtivo) {
+                    item.className = 'martingale-item active';
+                    statusEl.textContent = '● ATIVO';
+                    statusEl.className = 'status ativo';
+                } else {
+                    item.className = 'martingale-item';
+                    statusEl.textContent = '○ INATIVO';
+                    statusEl.className = 'status inativo';
+                }
+            });
+
+            const historicoDiv = document.getElementById('historico');
+            const labels = ['1º', '2º', '3º', '4º', '5º'];
+            historicoDiv.innerHTML = resultados.map((r, i) =>
+                `<span class="badge ${r === 'G' ? 'grande' : 'pequeno'}">
+                    ${labels[i]}: ${r === 'G' ? '🟢 G' : '🔴 P'}
+                </span>`
+            ).join('');
+
+            const detalhes = document.getElementById('detalhes');
+            const sequencia = resultados.map(r => r === 'G' ? 'G' : 'P').join(' → ');
+            const valorAposta = apostaInicial * (nivelAtivo + 1);
+
+            detalhes.innerHTML = `
+                <strong>📊 Análise detalhada:</strong><br>
+                • Sequência: <span class="highlight">${sequencia}</span><br>
+                • Grandes: <span class="highlight">${frequencia.G}</span> | Pequenos: <span class="highlight">${frequencia.P}</span><br>
+                • Último resultado: <span class="highlight">${ultimo === 'G' ? 'GRANDE' : 'PEQUENO'}</span><br>
+                • Confiança: <span class="highlight">${confianca}%</span><br>
+                • Nível Martingale sugerido: <span class="highlight">${nivelAtivo + 1}</span> (R$${valorAposta})<br>
+                <span style="color:rgba(255,255,255,0.2);font-size:11px;">⚠️ Ferramenta de análise • Não garante vitória</span>
+            `;
+
+            const resultadoDiv = document.getElementById('resultado');
+            resultadoDiv.classList.remove('show');
+            setTimeout(() => resultadoDiv.classList.add('show'), 100);
+        }
+
+        function limparTudo() {
+            document.querySelectorAll('.input-row select').forEach(select => {
+                select.selectedIndex = 0;
+            });
+
+            document.querySelectorAll('.badge-result').forEach(badge => {
+                badge.textContent = '-';
+                badge.className = 'badge-result';
+            });
+
+            document.getElementById('resultado').classList.remove('show');
+            document.getElementById('erro').classList.remove('show');
+            document.getElementById('confiancaFill').style.width = '0%';
+            document.getElementById('confiancaTexto').textContent = '0%';
+
+            const niveis = ['m1', 'm2', 'm3', 'm4'];
+            const status = ['status1', 'status2', 'status3', 'status4'];
+            niveis.forEach((id, index) => {
+                const item = document.getElementById(id);
+                const statusEl = document.getElementById(status[index]);
+                if (index === 0) {
+                    item.className = 'martingale-item active';
+                    statusEl.textContent = '● ATIVO';
+                    statusEl.className = 'status ativo';
+                } else {
+                    item.className = 'martingale-item';
+                    statusEl.textContent = '○ INATIVO';
+                    statusEl.className = 'status inativo';
+                }
+            });
+
+            document.getElementById('detalhes').innerHTML = `
+                <strong>📊 Análise detalhada:</strong><br>
+                • Aguardando análise...
+            `;
+
+            const elSugestao = document.getElementById('sugestao');
+            elSugestao.textContent = '—';
+            elSugestao.className = 'sugestao-valor padrao';
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.querySelectorAll('select').forEach(select => {
+            select.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') analisar();
+            });
+        });
+    </script>
+</body>
+</html>
